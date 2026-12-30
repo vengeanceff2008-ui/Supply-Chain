@@ -137,8 +137,28 @@ const warehouses = [
 ];
 
 const deliveryPoints = [
-  { id: "D1", name: "Delivery 1", x: 770, y: 155, width: 80, height: 70, color: "#ec4899" },
-  { id: "D2", name: "Delivery 2", x: 770, y: 345, width: 80, height: 70, color: "#db2777" }
+  {
+    id: "D1",
+    name: "Delivery 1",
+    x: 770,
+    y: 155,
+    width: 80,
+    height: 70,
+    color: "#ec4899",
+    required: { metal: 10, wood: 5, plastic: 0 },
+    delivered: { metal: 0, wood: 0, plastic: 0 }
+  },
+  {
+    id: "D2",
+    name: "Delivery 2",
+    x: 770,
+    y: 345,
+    width: 80,
+    height: 70,
+    color: "#db2777",
+    required: { metal: 0, wood: 5, plastic: 10 },
+    delivered: { metal: 0, wood: 0, plastic: 0 }
+  }
 ];
 
 // Draw the 2D background environment
@@ -328,6 +348,15 @@ function drawDeliveryPoint(dp) {
   ctx.font = "bold 12px Segoe UI, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(name, x + width / 2, y + height + 18);
+
+  // Show delivery target requirements
+  const reqParts = [];
+  if (dp.required.metal > 0) reqParts.push(`M:${dp.delivered.metal}/${dp.required.metal}`);
+  if (dp.required.wood > 0) reqParts.push(`W:${dp.delivered.wood}/${dp.required.wood}`);
+  if (dp.required.plastic > 0) reqParts.push(`P:${dp.delivered.plastic}/${dp.required.plastic}`);
+  ctx.fillStyle = "#9d174d";
+  ctx.font = "11px Segoe UI, sans-serif";
+  ctx.fillText(reqParts.join(" "), x + width / 2, y + height + 33);
 }
 
 // Helper to draw a highlight ring around a selected building
