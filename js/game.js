@@ -13,6 +13,7 @@ let productionLeft = 10; // Limited production actions per level
 let timeLeft = 120;
 let timerInterval = null;
 let gameState = "playing"; // "playing" | "won" | "lost"
+let score = 0;
 
 // Connected supply routes: { from: factory, to: warehouse }
 let routes = [];
@@ -154,11 +155,13 @@ function checkLevelComplete() {
   if (deliveryPoints.every(isDeliveryComplete)) {
     if (currentLevel === 1 && !level2Unlocked) {
       level2Unlocked = true;
+      score += 200;
       const nextBtn = document.getElementById("nextLevelBtn");
       nextBtn.disabled = false;
       nextBtn.textContent = "Play Level 2";
       setStatus("Level 1 Complete! Click 'Play Level 2' to continue!");
     } else if (currentLevel === 2) {
+      score += 500;
       gameState = "won";
       stopTimer();
       setStatus("Level 2 Complete! You won the game!");
@@ -199,6 +202,7 @@ function deliverResources() {
 
   selectedWarehouse.stock[resourceType] -= amount;
   target.delivered[resourceType] += amount;
+  score += 50;
   setStatus(`Delivered +${amount} ${resourceType} from ${selectedWarehouse.name} to ${target.name}.`);
   checkLevelComplete();
 }
@@ -488,6 +492,17 @@ function drawDeliveryPoint(dp) {
   ctx.fillStyle = "#9d174d";
   ctx.font = "11px Segoe UI, sans-serif";
   ctx.fillText(reqParts.join(" "), x + width / 2, y + height + 33);
+
+  // Show checkmark badge when delivery target is complete
+  if (isDeliveryComplete(dp)) {
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath();
+    ctx.arc(x + width - 10, y + 10, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px Segoe UI, sans-serif";
+    ctx.fillText("✓", x + width - 10, y + 14);
+  }
 }
 
 // Helper to draw a highlight ring around a selected building
