@@ -28,11 +28,17 @@ const resources = {
   plastic: 10
 };
 
-// Update resource quantities in the UI
+// Update resource quantities and HUD in the UI
 function updateResourceDisplay() {
   document.getElementById("metalCount").textContent = resources.metal;
   document.getElementById("woodCount").textContent = resources.wood;
   document.getElementById("plasticCount").textContent = resources.plastic;
+  document.getElementById("levelDisplay").textContent = currentLevel;
+  document.getElementById("scoreDisplay").textContent = score;
+  document.getElementById("timerDisplay").textContent = `${timeLeft}s`;
+
+  const completedCount = deliveryPoints.filter(isDeliveryComplete).length;
+  document.getElementById("progressDisplay").textContent = `${completedCount}/${deliveryPoints.length}`;
 }
 
 // Helper to show a short status message to the player
@@ -621,6 +627,7 @@ function draw() {
 // Main game loop
 function gameLoop() {
   updateBlockers();
+  updateResourceDisplay();
   draw();
   requestAnimationFrame(gameLoop);
 }
