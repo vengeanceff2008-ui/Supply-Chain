@@ -171,6 +171,7 @@ function checkLevelComplete() {
       gameState = "won";
       stopTimer();
       setStatus("Level 2 Complete! You won the game!");
+      showOverlay("Victory!", `You completed all deliveries! Final Score: ${score}`);
     }
   }
 }
@@ -236,9 +237,33 @@ function startTimer() {
       gameState = "lost";
       stopTimer();
       setStatus("Time's up! Game Over.");
+      showOverlay("Game Over", `Time ran out! Final Score: ${score}`);
     }
   }, 1000);
 }
+
+// Show victory or game-over overlay
+function showOverlay(title, message) {
+  document.getElementById("overlayTitle").textContent = title;
+  document.getElementById("overlayMessage").textContent = message;
+  document.getElementById("gameOverlay").classList.remove("hidden");
+}
+
+// Restart the game from Level 1
+function restartGame() {
+  document.getElementById("gameOverlay").classList.add("hidden");
+  score = 0;
+  level2Unlocked = false;
+  resources.metal = 10;
+  resources.wood = 10;
+  resources.plastic = 10;
+  const nextBtn = document.getElementById("nextLevelBtn");
+  nextBtn.disabled = true;
+  nextBtn.textContent = "Level 2 (Locked)";
+  loadLevel(1);
+}
+
+document.getElementById("restartBtn").addEventListener("click", restartGame);
 
 // Stop the countdown timer
 function stopTimer() {

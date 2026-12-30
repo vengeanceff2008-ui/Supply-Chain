@@ -68,11 +68,48 @@ body {
 }
 
 .canvas-container {
+  position: relative;
   background-color: #0f172a;
   padding: 10px;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
   border: 2px solid #334155;
+}
+
+.overlay {
+  position: absolute;
+  inset: 10px;
+  background-color: rgba(15, 23, 42, 0.85);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-card {
+  background-color: #1e293b;
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  padding: 28px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 400px;
+}
+
+.overlay-card h2 {
+  font-size: 1.8rem;
+  color: #38bdf8;
+}
+
+.overlay-card p {
+  color: #cbd5e1;
+  font-size: 1rem;
 }
 
 #gameCanvas {
