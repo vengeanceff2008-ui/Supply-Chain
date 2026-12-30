@@ -21,6 +21,10 @@ let routes = [];
 // Moving road blockers (active in Level 2)
 let roadBlockers = [];
 
+// Floating text effects for production and delivery animations
+let effects = [];
+let truckProgress = 0;
+
 // Player resource quantities
 const resources = {
   metal: 10,
@@ -66,6 +70,13 @@ function produceResources() {
 
   resources[resourceType] += amountProduced;
   productionLeft -= 1;
+  effects.push({
+    x: selectedFactory.x + selectedFactory.width / 2,
+    y: selectedFactory.y - 10,
+    text: `+${amountProduced} ${resourceType}`,
+    color: "#d97706",
+    alpha: 1
+  });
   updateResourceDisplay();
   setStatus(`${selectedFactory.name} produced +${amountProduced} ${resourceType}. (${productionLeft} productions left)`);
 }
@@ -210,6 +221,13 @@ function deliverResources() {
   selectedWarehouse.stock[resourceType] -= amount;
   target.delivered[resourceType] += amount;
   score += 50;
+  effects.push({
+    x: target.x + target.width / 2,
+    y: target.y - 10,
+    text: `Delivered +${amount}!`,
+    color: "#16a34a",
+    alpha: 1
+  });
   setStatus(`Delivered +${amount} ${resourceType} from ${selectedWarehouse.name} to ${target.name}.`);
   checkLevelComplete();
 }
@@ -637,6 +655,47 @@ function drawBlockers() {
   });
 }
 
+// Update truck and floating text animations
+function updateAnimations() {
+  truckProgress = (truckProgress + 0.006) % 1;
+  effects.forEach((ef) => {
+    ef.y -= 0.7;
+    ef.alpha -= 0.015;
+  });
+  effects = effects.filter((ef) => ef.alpha > 0);
+}
+
+// Draw animated trucks along connected routes and floating effects
+function drawAnimations() {
+  // Draw a small truck moving along each connected route
+  routes.forEach((route) => {
+    const startX = route.from.x + route.from.width;
+    const startY = route.from.y + route.from.height / 2;
+    const endX = route.to.x;
+    const endY = route.to.y + route.to.height / 2;
+
+    const tx = startX + (endX - startX) * truckProgress;
+    const ty = startY + (endY - startY) * truckProgress;
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(tx - 10, ty - 7, 20, 14);
+    ctx.strokeRect(tx - 10, ty - 7, 20, 14);
+  });
+
+  // Draw floating text effects
+  effects.forEach((ef) => {
+    ctx.save();
+    ctx.globalAlpha = ef.alpha;
+    ctx.fillStyle = ef.color;
+    ctx.font = "bold 14px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(ef.text, ef.x, ef.y);
+    ctx.restore();
+  });
+}
+
 // Main draw function
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -647,11 +706,13 @@ function draw() {
   factories.forEach(drawFactory);
   warehouses.forEach(drawWarehouse);
   deliveryPoints.forEach(drawDeliveryPoint);
+  drawAnimations();
 }
 
 // Main game loop
 function gameLoop() {
   updateBlockers();
+  updateAnimations();
   updateResourceDisplay();
   draw();
   requestAnimationFrame(gameLoop);
