@@ -81,3 +81,50 @@ body {
   border-radius: 8px;
   cursor: pointer;
 }
+
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  background-color: #0f172a;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  width: 100%;
+  max-width: 980px;
+}
+
+.controls-bar select {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background-color: #1e293b;
+  color: #f8fafc;
+  font-size: 0.95rem;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: #0369a1;
+}
+
+.status-message {
+  margin-left: auto;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}

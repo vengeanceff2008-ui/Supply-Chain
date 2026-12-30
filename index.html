@@ -31,6 +31,17 @@
     <main class="canvas-container">
       <canvas id="gameCanvas" width="960" height="580"></canvas>
     </main>
+
+    <section class="controls-bar" aria-label="Game Controls">
+      <label for="resourceSelect">Resource:</label>
+      <select id="resourceSelect">
+        <option value="metal">Metal (+5)</option>
+        <option value="wood">Wood (+5)</option>
+        <option value="plastic">Plastic (+5)</option>
+      </select>
+      <button id="produceBtn" class="btn btn-primary">Produce</button>
+      <span id="statusMessage" class="status-message">Select a factory to produce resources.</span>
+    </section>
   </div>
 
   <script src="js/game.js"></script>

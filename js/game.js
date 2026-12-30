@@ -22,6 +22,31 @@ function updateResourceDisplay() {
   document.getElementById("plasticCount").textContent = resources.plastic;
 }
 
+// Helper to show a short status message to the player
+function setStatus(message) {
+  const statusEl = document.getElementById("statusMessage");
+  if (statusEl) {
+    statusEl.textContent = message;
+  }
+}
+
+// Produce resources at the currently selected factory
+function produceResources() {
+  if (!selectedFactory) {
+    setStatus("Please select a factory first!");
+    return;
+  }
+
+  const resourceType = document.getElementById("resourceSelect").value;
+  const amountProduced = 5;
+
+  resources[resourceType] += amountProduced;
+  updateResourceDisplay();
+  setStatus(`${selectedFactory.name} produced +${amountProduced} ${resourceType}.`);
+}
+
+document.getElementById("produceBtn").addEventListener("click", produceResources);
+
 // Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
 const factories = [
   { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
