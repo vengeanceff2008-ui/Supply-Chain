@@ -8,6 +8,9 @@ const ctx = canvas.getContext("2d");
 let selectedFactory = null;
 let selectedWarehouse = null;
 
+// Connected supply routes: { from: factory, to: warehouse }
+let routes = [];
+
 // Player resource quantities
 const resources = {
   metal: 10,
@@ -80,6 +83,47 @@ function storeInWarehouse() {
 }
 
 document.getElementById("storeBtn").addEventListener("click", storeInWarehouse);
+
+// Connect selected factory and selected warehouse
+function connectRoute() {
+  if (!selectedFactory || !selectedWarehouse) {
+    setStatus("Select both a factory and a warehouse to connect.");
+    return;
+  }
+
+  const exists = routes.some(
+    (r) => r.from.id === selectedFactory.id && r.to.id === selectedWarehouse.id
+  );
+  if (exists) {
+    setStatus(`Route already exists between ${selectedFactory.name} and ${selectedWarehouse.name}.`);
+    return;
+  }
+
+  routes.push({ from: selectedFactory, to: selectedWarehouse });
+  setStatus(`Connected ${selectedFactory.name} -> ${selectedWarehouse.name}.`);
+}
+
+// Disconnect route between selected factory and warehouse
+function disconnectRoute() {
+  if (!selectedFactory || !selectedWarehouse) {
+    setStatus("Select both a factory and a warehouse to disconnect.");
+    return;
+  }
+
+  const beforeCount = routes.length;
+  routes = routes.filter(
+    (r) => !(r.from.id === selectedFactory.id && r.to.id === selectedWarehouse.id)
+  );
+
+  if (routes.length < beforeCount) {
+    setStatus(`Disconnected ${selectedFactory.name} from ${selectedWarehouse.name}.`);
+  } else {
+    setStatus("No route found between the selected factory and warehouse.");
+  }
+}
+
+document.getElementById("connectBtn").addEventListener("click", connectRoute);
+document.getElementById("disconnectBtn").addEventListener("click", disconnectRoute);
 
 // Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
 const factories = [
@@ -326,10 +370,36 @@ canvas.addEventListener("click", (event) => {
   }
 });
 
+// Draw all connected supply routes
+function drawRoutes() {
+  routes.forEach((route) => {
+    const startX = route.from.x + route.from.width;
+    const startY = route.from.y + route.from.height / 2;
+    const endX = route.to.x;
+    const endY = route.to.y + route.to.height / 2;
+
+    ctx.save();
+    ctx.strokeStyle = "#16a34a";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    // Draw direction dot at warehouse end
+    ctx.fillStyle = "#15803d";
+    ctx.beginPath();
+    ctx.arc(endX - 4, endY, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
 // Main draw function
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawBackground();
+  drawRoutes();
 
   factories.forEach(drawFactory);
   warehouses.forEach(drawWarehouse);
