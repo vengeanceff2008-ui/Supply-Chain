@@ -141,7 +141,10 @@ function checkLevelComplete() {
   if (deliveryPoints.every(isDeliveryComplete)) {
     if (currentLevel === 1 && !level2Unlocked) {
       level2Unlocked = true;
-      setStatus("Level 1 Complete! Level 2 is now unlocked!");
+      const nextBtn = document.getElementById("nextLevelBtn");
+      nextBtn.disabled = false;
+      nextBtn.textContent = "Play Level 2";
+      setStatus("Level 1 Complete! Click 'Play Level 2' to continue!");
     } else if (currentLevel === 2) {
       setStatus("Level 2 Complete! You won the game!");
     }
@@ -180,42 +183,57 @@ function deliverResources() {
 }
 
 document.getElementById("deliverBtn").addEventListener("click", deliverResources);
-
-// Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
-const factories = [
-  { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
-  { id: "F2", name: "Factory 2", x: 110, y: 345, width: 80, height: 70, color: "#ea580c" }
-];
-
-const warehouses = [
-  { id: "W1", name: "Warehouse 1", x: 440, y: 155, width: 80, height: 70, color: "#3b82f6", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } },
-  { id: "W2", name: "Warehouse 2", x: 440, y: 345, width: 80, height: 70, color: "#2563eb", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } }
-];
-
-const deliveryPoints = [
-  {
-    id: "D1",
-    name: "Delivery 1",
-    x: 770,
-    y: 155,
-    width: 80,
-    height: 70,
-    color: "#ec4899",
-    required: { metal: 10, wood: 5, plastic: 0 },
-    delivered: { metal: 0, wood: 0, plastic: 0 }
-  },
-  {
-    id: "D2",
-    name: "Delivery 2",
-    x: 770,
-    y: 345,
-    width: 80,
-    height: 70,
-    color: "#db2777",
-    required: { metal: 0, wood: 5, plastic: 10 },
-    delivered: { metal: 0, wood: 0, plastic: 0 }
+document.getElementById("nextLevelBtn").addEventListener("click", () => {
+  if (level2Unlocked) {
+    loadLevel(2);
   }
-];
+});
+
+// Game objects (populated by loadLevel)
+let factories = [];
+let warehouses = [];
+let deliveryPoints = [];
+
+// Load Level 1 or Level 2 layout
+function loadLevel(levelNumber) {
+  currentLevel = levelNumber;
+  selectedFactory = null;
+  selectedWarehouse = null;
+  routes = [];
+
+  if (levelNumber === 1) {
+    factories = [
+      { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
+      { id: "F2", name: "Factory 2", x: 110, y: 345, width: 80, height: 70, color: "#ea580c" }
+    ];
+    warehouses = [
+      { id: "W1", name: "Warehouse 1", x: 440, y: 155, width: 80, height: 70, color: "#3b82f6", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } },
+      { id: "W2", name: "Warehouse 2", x: 440, y: 345, width: 80, height: 70, color: "#2563eb", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } }
+    ];
+    deliveryPoints = [
+      { id: "D1", name: "Delivery 1", x: 770, y: 155, width: 80, height: 70, color: "#ec4899", required: { metal: 10, wood: 5, plastic: 0 }, delivered: { metal: 0, wood: 0, plastic: 0 } },
+      { id: "D2", name: "Delivery 2", x: 770, y: 345, width: 80, height: 70, color: "#db2777", required: { metal: 0, wood: 5, plastic: 10 }, delivered: { metal: 0, wood: 0, plastic: 0 } }
+    ];
+    setStatus("Level 1: Produce, store, and deliver resources!");
+  } else {
+    factories = [
+      { id: "F1", name: "Factory 1", x: 110, y: 120, width: 80, height: 65, color: "#f59e0b" },
+      { id: "F2", name: "Factory 2", x: 110, y: 255, width: 80, height: 65, color: "#ea580c" },
+      { id: "F3", name: "Factory 3", x: 110, y: 390, width: 80, height: 65, color: "#d97706" }
+    ];
+    warehouses = [
+      { id: "W1", name: "Warehouse 1", x: 440, y: 120, width: 80, height: 65, color: "#3b82f6", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } },
+      { id: "W2", name: "Warehouse 2", x: 440, y: 255, width: 80, height: 65, color: "#2563eb", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } },
+      { id: "W3", name: "Warehouse 3", x: 440, y: 390, width: 80, height: 65, color: "#1d4ed8", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } }
+    ];
+    deliveryPoints = [
+      { id: "D1", name: "Delivery 1", x: 770, y: 120, width: 80, height: 65, color: "#ec4899", required: { metal: 15, wood: 5, plastic: 0 }, delivered: { metal: 0, wood: 0, plastic: 0 } },
+      { id: "D2", name: "Delivery 2", x: 770, y: 255, width: 80, height: 65, color: "#db2777", required: { metal: 5, wood: 10, plastic: 5 }, delivered: { metal: 0, wood: 0, plastic: 0 } },
+      { id: "D3", name: "Delivery 3", x: 770, y: 390, width: 80, height: 65, color: "#be185d", required: { metal: 0, wood: 5, plastic: 15 }, delivered: { metal: 0, wood: 0, plastic: 0 } }
+    ];
+    setStatus("Level 2: Manage 3 factories, 3 warehouses, and 3 delivery targets!");
+  }
+}
 
 // Draw the 2D background environment
 function drawBackground() {
@@ -497,6 +515,7 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
-// Initialize UI and start the game loop
+// Initialize Level 1, UI, and start the game loop
+loadLevel(1);
 updateResourceDisplay();
 gameLoop();
