@@ -9,6 +9,7 @@ let selectedFactory = null;
 let selectedWarehouse = null;
 let currentLevel = 1;
 let level2Unlocked = false;
+let productionLeft = 10; // Limited production actions per level
 
 // Connected supply routes: { from: factory, to: warehouse }
 let routes = [];
@@ -45,12 +46,18 @@ function produceResources() {
     return;
   }
 
+  if (productionLeft <= 0) {
+    setStatus("No production actions left! Use your stored resources wisely.");
+    return;
+  }
+
   const resourceType = document.getElementById("resourceSelect").value;
   const amountProduced = 5;
 
   resources[resourceType] += amountProduced;
+  productionLeft -= 1;
   updateResourceDisplay();
-  setStatus(`${selectedFactory.name} produced +${amountProduced} ${resourceType}.`);
+  setStatus(`${selectedFactory.name} produced +${amountProduced} ${resourceType}. (${productionLeft} productions left)`);
 }
 
 document.getElementById("produceBtn").addEventListener("click", produceResources);
@@ -211,6 +218,7 @@ function loadLevel(levelNumber) {
   routes = [];
 
   if (levelNumber === 1) {
+    productionLeft = 12;
     roadBlockers = [];
     factories = [
       { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
@@ -226,6 +234,11 @@ function loadLevel(levelNumber) {
     ];
     setStatus("Level 1: Produce, store, and deliver resources!");
   } else {
+    productionLeft = 12;
+    resources.metal = 5;
+    resources.wood = 5;
+    resources.plastic = 5;
+    updateResourceDisplay();
     roadBlockers = [
       { x: 640, y: 120, width: 18, height: 70, speed: 2.2, minY: 105, maxY: 410 }
     ];
