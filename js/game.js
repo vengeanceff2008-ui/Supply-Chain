@@ -55,6 +55,7 @@ function setStatus(message) {
 
 // Produce resources at the currently selected factory
 function produceResources() {
+  if (gameState !== "playing") return;
   if (!selectedFactory) {
     setStatus("Please select a factory first!");
     return;
@@ -90,6 +91,7 @@ function getWarehouseTotalStock(warehouse) {
 
 // Store resources into the currently selected warehouse
 function storeInWarehouse() {
+  if (gameState !== "playing") return;
   if (!selectedWarehouse) {
     setStatus("Please select a warehouse first!");
     return;
@@ -189,6 +191,7 @@ function checkLevelComplete() {
 
 // Deliver resources from the selected warehouse to a delivery point
 function deliverResources() {
+  if (gameState !== "playing") return;
   if (!selectedWarehouse) {
     setStatus("Select a warehouse with stock to deliver!");
     return;
@@ -298,6 +301,7 @@ function loadLevel(levelNumber) {
   selectedFactory = null;
   selectedWarehouse = null;
   routes = [];
+  effects = [];
   timeLeft = levelNumber === 1 ? 120 : 150;
   startTimer();
 
