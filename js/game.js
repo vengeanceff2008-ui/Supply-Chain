@@ -47,6 +47,40 @@ function produceResources() {
 
 document.getElementById("produceBtn").addEventListener("click", produceResources);
 
+// Calculate total units currently stored in a warehouse
+function getWarehouseTotalStock(warehouse) {
+  return warehouse.stock.metal + warehouse.stock.wood + warehouse.stock.plastic;
+}
+
+// Store resources into the currently selected warehouse
+function storeInWarehouse() {
+  if (!selectedWarehouse) {
+    setStatus("Please select a warehouse first!");
+    return;
+  }
+
+  const resourceType = document.getElementById("resourceSelect").value;
+  const amountToStore = 5;
+
+  if (resources[resourceType] < amountToStore) {
+    setStatus(`Not enough ${resourceType} to store!`);
+    return;
+  }
+
+  const currentTotal = getWarehouseTotalStock(selectedWarehouse);
+  if (currentTotal + amountToStore > selectedWarehouse.maxCapacity) {
+    setStatus(`${selectedWarehouse.name} is full! (${currentTotal}/${selectedWarehouse.maxCapacity})`);
+    return;
+  }
+
+  resources[resourceType] -= amountToStore;
+  selectedWarehouse.stock[resourceType] += amountToStore;
+  updateResourceDisplay();
+  setStatus(`Stored +${amountToStore} ${resourceType} in ${selectedWarehouse.name}.`);
+}
+
+document.getElementById("storeBtn").addEventListener("click", storeInWarehouse);
+
 // Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
 const factories = [
   { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
@@ -54,8 +88,8 @@ const factories = [
 ];
 
 const warehouses = [
-  { id: "W1", name: "Warehouse 1", x: 440, y: 155, width: 80, height: 70, color: "#3b82f6" },
-  { id: "W2", name: "Warehouse 2", x: 440, y: 345, width: 80, height: 70, color: "#2563eb" }
+  { id: "W1", name: "Warehouse 1", x: 440, y: 155, width: 80, height: 70, color: "#3b82f6", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } },
+  { id: "W2", name: "Warehouse 2", x: 440, y: 345, width: 80, height: 70, color: "#2563eb", maxCapacity: 30, stock: { metal: 0, wood: 0, plastic: 0 } }
 ];
 
 const deliveryPoints = [
@@ -208,6 +242,12 @@ function drawWarehouse(warehouse) {
   ctx.font = "bold 12px Segoe UI, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(name, x + width / 2, y + height + 18);
+
+  // Stock & capacity label
+  const totalStock = getWarehouseTotalStock(warehouse);
+  ctx.fillStyle = "#1e40af";
+  ctx.font = "11px Segoe UI, sans-serif";
+  ctx.fillText(`Stock: ${totalStock}/${warehouse.maxCapacity}`, x + width / 2, y + height + 33);
 
   // Highlight if selected
   if (selectedWarehouse && selectedWarehouse.id === warehouse.id) {
