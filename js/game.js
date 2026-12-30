@@ -1,8 +1,12 @@
-// Supply Chain - Phase 3: Game Objects
-// Colorful 2D factory environment with roads, factories, warehouses, and delivery points
+// Supply Chain - Phase 4: Mouse Controls
+// Allow players to select factories and warehouses using mouse clicks and highlight them
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+
+// Selection state
+let selectedFactory = null;
+let selectedWarehouse = null;
 
 // Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
 const factories = [
@@ -134,6 +138,11 @@ function drawFactory(factory) {
   ctx.font = "bold 12px Segoe UI, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(name, x + width / 2, y + height + 18);
+
+  // Highlight if selected
+  if (selectedFactory && selectedFactory.id === factory.id) {
+    drawSelectionHighlight(x, y, width, height, "#facc15");
+  }
 }
 
 // Draw a warehouse sprite with loading bay door
@@ -160,6 +169,11 @@ function drawWarehouse(warehouse) {
   ctx.font = "bold 12px Segoe UI, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(name, x + width / 2, y + height + 18);
+
+  // Highlight if selected
+  if (selectedWarehouse && selectedWarehouse.id === warehouse.id) {
+    drawSelectionHighlight(x, y, width, height, "#38bdf8");
+  }
 }
 
 // Draw a delivery point sprite with target icon
@@ -192,6 +206,46 @@ function drawDeliveryPoint(dp) {
   ctx.textAlign = "center";
   ctx.fillText(name, x + width / 2, y + height + 18);
 }
+
+// Helper to draw a highlight ring around a selected building
+function drawSelectionHighlight(x, y, width, height, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.roundRect(x - 6, y - 6, width + 12, height + 12, 12);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Check if a point (mx, my) is inside a building's bounding box
+function isPointInside(mx, my, obj) {
+  return mx >= obj.x && mx <= obj.x + obj.width && my >= obj.y && my <= obj.y + obj.height;
+}
+
+// Handle mouse clicks to select factories and warehouses
+canvas.addEventListener("click", (event) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = event.clientX - rect.left;
+  const my = event.clientY - rect.top;
+
+  // Check factories
+  for (const factory of factories) {
+    if (isPointInside(mx, my, factory)) {
+      selectedFactory = (selectedFactory && selectedFactory.id === factory.id) ? null : factory;
+      return;
+    }
+  }
+
+  // Check warehouses
+  for (const warehouse of warehouses) {
+    if (isPointInside(mx, my, warehouse)) {
+      selectedWarehouse = (selectedWarehouse && selectedWarehouse.id === warehouse.id) ? null : warehouse;
+      return;
+    }
+  }
+});
 
 // Main draw function
 function draw() {
