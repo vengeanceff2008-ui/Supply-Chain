@@ -13,6 +13,9 @@ let level2Unlocked = false;
 // Connected supply routes: { from: factory, to: warehouse }
 let routes = [];
 
+// Moving road blockers (active in Level 2)
+let roadBlockers = [];
+
 // Player resource quantities
 const resources = {
   metal: 10,
@@ -176,6 +179,12 @@ function deliverResources() {
     return;
   }
 
+  // Check if a moving road blocker is currently blocking the delivery path
+  if (isDeliveryBlocked(target)) {
+    setStatus(`Route to ${target.name} is temporarily blocked by a road barrier! Wait a moment.`);
+    return;
+  }
+
   selectedWarehouse.stock[resourceType] -= amount;
   target.delivered[resourceType] += amount;
   setStatus(`Delivered +${amount} ${resourceType} from ${selectedWarehouse.name} to ${target.name}.`);
@@ -202,6 +211,7 @@ function loadLevel(levelNumber) {
   routes = [];
 
   if (levelNumber === 1) {
+    roadBlockers = [];
     factories = [
       { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
       { id: "F2", name: "Factory 2", x: 110, y: 345, width: 80, height: 70, color: "#ea580c" }
@@ -216,6 +226,9 @@ function loadLevel(levelNumber) {
     ];
     setStatus("Level 1: Produce, store, and deliver resources!");
   } else {
+    roadBlockers = [
+      { x: 640, y: 120, width: 18, height: 70, speed: 2.2, minY: 105, maxY: 410 }
+    ];
     factories = [
       { id: "F1", name: "Factory 1", x: 110, y: 120, width: 80, height: 65, color: "#f59e0b" },
       { id: "F2", name: "Factory 2", x: 110, y: 255, width: 80, height: 65, color: "#ea580c" },
@@ -498,11 +511,48 @@ function drawRoutes() {
   });
 }
 
+// Update moving road blockers
+function updateBlockers() {
+  roadBlockers.forEach((blocker) => {
+    blocker.y += blocker.speed;
+    if (blocker.y <= blocker.minY || blocker.y + blocker.height >= blocker.maxY) {
+      blocker.speed *= -1;
+    }
+  });
+}
+
+// Check if a road blocker overlaps the Y-range of a delivery target
+function isDeliveryBlocked(target) {
+  return roadBlockers.some(
+    (b) => b.y < target.y + target.height && b.y + b.height > target.y
+  );
+}
+
+// Draw moving road blockers
+function drawBlockers() {
+  roadBlockers.forEach((blocker) => {
+    ctx.fillStyle = "#ef4444";
+    ctx.strokeStyle = "#7f1d1d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(blocker.x, blocker.y, blocker.width, blocker.height, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Caution stripes
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(blocker.x + 3, blocker.y + 10, blocker.width - 6, 10);
+    ctx.fillRect(blocker.x + 3, blocker.y + 30, blocker.width - 6, 10);
+    ctx.fillRect(blocker.x + 3, blocker.y + 50, blocker.width - 6, 10);
+  });
+}
+
 // Main draw function
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawBackground();
   drawRoutes();
+  drawBlockers();
 
   factories.forEach(drawFactory);
   warehouses.forEach(drawWarehouse);
@@ -511,6 +561,7 @@ function draw() {
 
 // Main game loop
 function gameLoop() {
+  updateBlockers();
   draw();
   requestAnimationFrame(gameLoop);
 }
