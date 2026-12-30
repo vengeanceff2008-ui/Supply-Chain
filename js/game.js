@@ -1,8 +1,24 @@
-// Supply Chain - Phase 2: Game Background
-// Colorful 2D factory environment with roads, factory spaces, and warehouse spaces
+// Supply Chain - Phase 3: Game Objects
+// Colorful 2D factory environment with roads, factories, warehouses, and delivery points
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+
+// Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
+const factories = [
+  { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
+  { id: "F2", name: "Factory 2", x: 110, y: 345, width: 80, height: 70, color: "#ea580c" }
+];
+
+const warehouses = [
+  { id: "W1", name: "Warehouse 1", x: 440, y: 155, width: 80, height: 70, color: "#3b82f6" },
+  { id: "W2", name: "Warehouse 2", x: 440, y: 345, width: 80, height: 70, color: "#2563eb" }
+];
+
+const deliveryPoints = [
+  { id: "D1", name: "Delivery 1", x: 770, y: 155, width: 80, height: 70, color: "#ec4899" },
+  { id: "D2", name: "Delivery 2", x: 770, y: 345, width: 80, height: 70, color: "#db2777" }
+];
 
 // Draw the 2D background environment
 function drawBackground() {
@@ -87,10 +103,104 @@ function drawZonePad(x, y, width, height, fillColor, borderColor, label) {
   ctx.fillText(label, x + width / 2, y + 26);
 }
 
+// Draw a factory sprite with roof and smokestack
+function drawFactory(factory) {
+  const { x, y, width, height, color, name } = factory;
+
+  // Smokestack
+  ctx.fillStyle = "#64748b";
+  ctx.fillRect(x + 12, y - 16, 12, 18);
+  ctx.fillStyle = "#cbd5e1";
+  ctx.beginPath();
+  ctx.arc(x + 18, y - 22, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Main building
+  ctx.fillStyle = color;
+  ctx.strokeStyle = "#78350f";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Sawtooth roof accent
+  ctx.fillStyle = "#fef3c7";
+  ctx.fillRect(x + 10, y + 16, 22, 16);
+  ctx.fillRect(x + 44, y + 16, 22, 16);
+
+  // Label
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "bold 12px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(name, x + width / 2, y + height + 18);
+}
+
+// Draw a warehouse sprite with loading bay door
+function drawWarehouse(warehouse) {
+  const { x, y, width, height, color, name } = warehouse;
+
+  // Main building
+  ctx.fillStyle = color;
+  ctx.strokeStyle = "#1e3a8a";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Loading bay door
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillRect(x + 18, y + 24, width - 36, height - 28);
+  ctx.strokeStyle = "#94a3b8";
+  ctx.strokeRect(x + 18, y + 24, width - 36, height - 28);
+
+  // Label
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "bold 12px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(name, x + width / 2, y + height + 18);
+}
+
+// Draw a delivery point sprite with target icon
+function drawDeliveryPoint(dp) {
+  const { x, y, width, height, color, name } = dp;
+
+  // Base platform
+  ctx.fillStyle = color;
+  ctx.strokeStyle = "#831843";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  // Target circle
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(x + width / 2, y + height / 2, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x + width / 2, y + height / 2, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Label
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "bold 12px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(name, x + width / 2, y + height + 18);
+}
+
 // Main draw function
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawBackground();
+
+  factories.forEach(drawFactory);
+  warehouses.forEach(drawWarehouse);
+  deliveryPoints.forEach(drawDeliveryPoint);
 }
 
 // Main game loop
