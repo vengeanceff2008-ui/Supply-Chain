@@ -8,6 +8,20 @@ const ctx = canvas.getContext("2d");
 let selectedFactory = null;
 let selectedWarehouse = null;
 
+// Player resource quantities
+const resources = {
+  metal: 10,
+  wood: 10,
+  plastic: 10
+};
+
+// Update resource quantities in the UI
+function updateResourceDisplay() {
+  document.getElementById("metalCount").textContent = resources.metal;
+  document.getElementById("woodCount").textContent = resources.wood;
+  document.getElementById("plasticCount").textContent = resources.plastic;
+}
+
 // Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
 const factories = [
   { id: "F1", name: "Factory 1", x: 110, y: 155, width: 80, height: 70, color: "#f59e0b" },
@@ -263,5 +277,6 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
-// Start the game loop
+// Initialize UI and start the game loop
+updateResourceDisplay();
 gameLoop();
