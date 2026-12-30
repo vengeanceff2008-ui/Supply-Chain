@@ -7,6 +7,8 @@ const ctx = canvas.getContext("2d");
 // Selection state
 let selectedFactory = null;
 let selectedWarehouse = null;
+let currentLevel = 1;
+let level2Unlocked = false;
 
 // Connected supply routes: { from: factory, to: warehouse }
 let routes = [];
@@ -124,6 +126,60 @@ function disconnectRoute() {
 
 document.getElementById("connectBtn").addEventListener("click", connectRoute);
 document.getElementById("disconnectBtn").addEventListener("click", disconnectRoute);
+
+// Check if a single delivery point has received all required resources
+function isDeliveryComplete(dp) {
+  return (
+    dp.delivered.metal >= dp.required.metal &&
+    dp.delivered.wood >= dp.required.wood &&
+    dp.delivered.plastic >= dp.required.plastic
+  );
+}
+
+// Check if all delivery points in the current level are complete
+function checkLevelComplete() {
+  if (deliveryPoints.every(isDeliveryComplete)) {
+    if (currentLevel === 1 && !level2Unlocked) {
+      level2Unlocked = true;
+      setStatus("Level 1 Complete! Level 2 is now unlocked!");
+    } else if (currentLevel === 2) {
+      setStatus("Level 2 Complete! You won the game!");
+    }
+  }
+}
+
+// Deliver resources from the selected warehouse to a delivery point
+function deliverResources() {
+  if (!selectedWarehouse) {
+    setStatus("Select a warehouse with stock to deliver!");
+    return;
+  }
+
+  const resourceType = document.getElementById("resourceSelect").value;
+  const amount = 5;
+
+  if (selectedWarehouse.stock[resourceType] < amount) {
+    setStatus(`${selectedWarehouse.name} needs at least ${amount} ${resourceType} to deliver.`);
+    return;
+  }
+
+  // Find a delivery point that still needs this resource
+  const target = deliveryPoints.find(
+    (dp) => dp.delivered[resourceType] < dp.required[resourceType]
+  );
+
+  if (!target) {
+    setStatus(`All delivery points already have enough ${resourceType}!`);
+    return;
+  }
+
+  selectedWarehouse.stock[resourceType] -= amount;
+  target.delivered[resourceType] += amount;
+  setStatus(`Delivered +${amount} ${resourceType} from ${selectedWarehouse.name} to ${target.name}.`);
+  checkLevelComplete();
+}
+
+document.getElementById("deliverBtn").addEventListener("click", deliverResources);
 
 // Game objects for Level 1 (2 factories, 2 warehouses, 2 delivery points)
 const factories = [
