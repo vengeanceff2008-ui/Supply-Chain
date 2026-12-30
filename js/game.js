@@ -10,6 +10,9 @@ let selectedWarehouse = null;
 let currentLevel = 1;
 let level2Unlocked = false;
 let productionLeft = 10; // Limited production actions per level
+let timeLeft = 120;
+let timerInterval = null;
+let gameState = "playing"; // "playing" | "won" | "lost"
 
 // Connected supply routes: { from: factory, to: warehouse }
 let routes = [];
@@ -156,6 +159,8 @@ function checkLevelComplete() {
       nextBtn.textContent = "Play Level 2";
       setStatus("Level 1 Complete! Click 'Play Level 2' to continue!");
     } else if (currentLevel === 2) {
+      gameState = "won";
+      stopTimer();
       setStatus("Level 2 Complete! You won the game!");
     }
   }
@@ -210,12 +215,38 @@ let factories = [];
 let warehouses = [];
 let deliveryPoints = [];
 
+// Start or restart the countdown timer
+function startTimer() {
+  stopTimer();
+  timerInterval = setInterval(() => {
+    if (gameState !== "playing") return;
+    timeLeft -= 1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      gameState = "lost";
+      stopTimer();
+      setStatus("Time's up! Game Over.");
+    }
+  }, 1000);
+}
+
+// Stop the countdown timer
+function stopTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
 // Load Level 1 or Level 2 layout
 function loadLevel(levelNumber) {
   currentLevel = levelNumber;
+  gameState = "playing";
   selectedFactory = null;
   selectedWarehouse = null;
   routes = [];
+  timeLeft = levelNumber === 1 ? 120 : 150;
+  startTimer();
 
   if (levelNumber === 1) {
     productionLeft = 12;
